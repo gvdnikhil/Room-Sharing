@@ -57,6 +57,18 @@ alembic upgrade head
 alembic downgrade -1
 ```
 
+## 🧪 Tests
+
+The tests need an empty PostgreSQL database whose name ends in `_test`. **All of its tables are dropped on every run.**
+
+```bash
+pip install -r requirements-dev.txt
+createdb grocery_tracker_test
+# only needed if yours differs from postgres:password@localhost:5432/grocery_tracker_test
+export TEST_DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/grocery_tracker_test
+pytest
+```
+
 ## 🐳 Docker
 
 ```bash
@@ -81,6 +93,7 @@ docker run -p 8000:8000 --env-file .env grocery-tracker-api
 |---|---|---|
 | POST | `/auth/register` | Register new user |
 | POST | `/auth/login` | Login, get JWT |
+| GET | `/rooms` | List the rooms you belong to |
 | POST | `/rooms` | Create room |
 | POST | `/rooms/join` | Join by invite code |
 | GET | `/rooms/{id}` | Get room details |

@@ -2,20 +2,19 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { useRoomStore } from '../store/roomStore';
-import type { Item } from '../types';
+import type { Item, Room } from '../types';
 import ItemCard from '../components/ItemCard';
 import ConsumeModal from '../components/ConsumeModal';
 import UsageSummaryModal from '../components/UsageSummaryModal';
-import { Plus, Check, Hash, DoorOpen, Loader2, RefreshCw, ShoppingCart, AlertTriangle } from 'lucide-react';
+import RoomPicker from '../components/RoomPicker';
+import { Plus, Check, ArrowLeftRight, RefreshCw, ShoppingCart, AlertTriangle } from 'lucide-react';
 import type { UsageSummaryEntry } from '../types';
 
 const Dashboard = () => {
-    const { currentRoom, setRoom, clearRoom } = useRoomStore();
+    const { currentRoom, clearRoom } = useRoomStore();
     const queryClient = useQueryClient();
     const [isCopied, setIsCopied] = useState(false);
     const [isAddingItem, setIsAddingItem] = useState(false);
-    const [joinCode, setJoinCode] = useState('');
-    const [newRoomName, setNewRoomName] = useState('');
     const [itemToConsume, setItemToConsume] = useState<Item | null>(null);
     const [itemForSummary, setItemForSummary] = useState<Item | null>(null);
     const [newItem, setNewItem] = useState({ name: '', total_quantity: 0, unit: 'pieces' });
@@ -30,6 +29,17 @@ const Dashboard = () => {
         enabled: !!currentRoom?.id,
     });
 
+    // The stored room is a snapshot from when it was opened, so fetch who has joined since
+    const { data: room } = useQuery<Room>({
+        queryKey: ['room', currentRoom?.id],
+        queryFn: async () => {
+            const { data } = await api.get(`/rooms/${currentRoom?.id}`);
+            return data;
+        },
+        enabled: !!currentRoom?.id,
+    });
+    const members = room?.members ?? currentRoom?.members ?? [];
+
     const { data: usageSummary } = useQuery<UsageSummaryEntry[]>({
         queryKey: ['usage-summary', itemForSummary?.id],
         queryFn: async () => {
@@ -40,22 +50,6 @@ const Dashboard = () => {
     });
 
     // Mutations
-    const joinRoomMutation = useMutation({
-        mutationFn: async (invite_code: string) => {
-            const { data } = await api.post('/rooms/join', { invite_code });
-            return data;
-        },
-        onSuccess: (data) => setRoom(data),
-    });
-
-    const createRoomMutation = useMutation({
-        mutationFn: async (name: string) => {
-            const { data } = await api.post('/rooms', { name });
-            return data;
-        },
-        onSuccess: (data) => setRoom(data),
-    });
-
     const addItemMutation = useMutation({
         mutationFn: async () => {
             const { data } = await api.post(`/rooms/${currentRoom?.id}/items`, newItem);
@@ -132,68 +126,28 @@ const Dashboard = () => {
     };
 
     // ── No Room View ───────────────────────────────────────────────────────────
-    if (!currentRoom) {
-        return (
-            <div className="max-w-2xl mx-auto space-y-8 py-12">
-                <div className="text-center">
-                    <h1 className="text-4xl font-extrabold text-slate-900 dark:text-white mb-4 italic">Get Started</h1>
-                    <p className="text-slate-600 dark:text-slate-400">Join an existing room or create a new one for your house.</p>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-6">
-                    <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800">
-                        <div className="flex items-center space-x-3 mb-6">
-                            <Hash className="w-5 h-5 text-indigo-500" />
-                            <h2 className="text-xl font-bold dark:text-white">Join Room</h2>
-                        </div>
-                        <div className="space-y-4">
-                            <input
-                                type="text"
-                                placeholder="Enter Invite Code"
-                                value={joinCode}
-                                onChange={(e) => setJoinCode(e.target.value)}
-                                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 dark:text-white"
-                            />
-                            <button
-                                onClick={() => joinRoomMutation.mutate(joinCode)}
-                                disabled={joinRoomMutation.isPending || !joinCode}
-                                className="w-full py-3 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-600/20 flex items-center justify-center space-x-2 disabled:opacity-50"
-                            >
-                                {joinRoomMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <span>Join Room</span>}
-                            </button>
-                        </div>
-                    </div>
-
-                    <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800">
-                        <div className="flex items-center space-x-3 mb-6">
-                            <DoorOpen className="w-5 h-5 text-purple-500" />
-                            <h2 className="text-xl font-bold dark:text-white">New Room</h2>
-                        </div>
-                        <div className="space-y-4">
-                            <input
-                                type="text"
-                                placeholder="Room Name (e.g. 221B Baker St)"
-                                value={newRoomName}
-                                onChange={(e) => setNewRoomName(e.target.value)}
-                                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border-none rounded-2xl focus:ring-2 focus:ring-purple-500 dark:text-white"
-                            />
-                            <button
-                                onClick={() => createRoomMutation.mutate(newRoomName)}
-                                disabled={createRoomMutation.isPending || !newRoomName}
-                                className="w-full py-3 bg-purple-600 text-white rounded-2xl font-bold shadow-lg shadow-purple-600/20 flex items-center justify-center space-x-2 disabled:opacity-50"
-                            >
-                                {createRoomMutation.isPending ? <Loader2 className="w-5 h-5 animate-spin" /> : <span>Create Room</span>}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        );
-    }
+    if (!currentRoom) return <RoomPicker />;
 
     // ── Dashboard View ─────────────────────────────────────────────────────────
     return (
         <div className="space-y-8">
+            {/* Current Room */}
+            <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                    <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight truncate">{currentRoom.name}</h2>
+                    <p className="text-slate-500 dark:text-slate-400 font-medium truncate">
+                        {members.map((m) => m.user.name).join(', ')}
+                    </p>
+                </div>
+                <button
+                    onClick={() => clearRoom()}
+                    className="flex-shrink-0 flex items-center px-4 py-2 rounded-xl text-sm font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-indigo-300 dark:hover:border-indigo-700 transition-all"
+                >
+                    <ArrowLeftRight className="w-4 h-4 mr-2" />
+                    Switch Room
+                </button>
+            </div>
+
             {/* Header Stat Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="bg-gradient-to-br from-indigo-500 to-indigo-700 p-6 rounded-[2rem] text-white shadow-xl shadow-indigo-500/20">
@@ -359,7 +313,7 @@ const Dashboard = () => {
             {itemToConsume && (
                 <ConsumeModal
                     item={itemToConsume}
-                    members={currentRoom.members}
+                    members={members}
                     onClose={() => setItemToConsume(null)}
                     onConsume={(itemId, quantity, userId) => consumeMutation.mutate({ itemId, quantity, userId })}
                     isPending={consumeMutation.isPending}
