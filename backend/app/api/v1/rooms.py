@@ -13,6 +13,21 @@ from app.api.deps import get_current_user
 router = APIRouter(prefix="/rooms", tags=["Rooms"])
 
 
+@router.get("", response_model=list[RoomOut])
+async def list_my_rooms(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(Room)
+        .join(RoomMember, RoomMember.room_id == Room.id)
+        .options(selectinload(Room.members).selectinload(RoomMember.user))
+        .where(RoomMember.user_id == current_user.id)
+        .order_by(RoomMember.joined_at.desc())
+    )
+    return result.scalars().all()
+
+
 @router.post("", response_model=RoomOut, status_code=status.HTTP_201_CREATED)
 async def create_room(
     payload: RoomCreate,
