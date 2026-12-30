@@ -82,6 +82,18 @@ async def consume_item(
     if not membership.scalar_one_or_none():
         raise HTTPException(status_code=403, detail="Not a member of this room")
 
+    # Log for the specified user or the current user
+    target_user_id = payload.user_id or current_user.id
+    if target_user_id != current_user.id:
+        target_membership = await db.execute(
+            select(RoomMember).where(
+                RoomMember.room_id == item.room_id,
+                RoomMember.user_id == target_user_id,
+            )
+        )
+        if not target_membership.scalar_one_or_none():
+            raise HTTPException(status_code=400, detail="That person is not a member of this room")
+
     # Validate stock
     if payload.quantity > item.remaining_quantity:
         raise HTTPException(
@@ -91,10 +103,7 @@ async def consume_item(
 
     # Deduct and log in a transaction
     item.remaining_quantity -= payload.quantity
-    
-    # Log for the specified user or the current user
-    target_user_id = payload.user_id or current_user.id
-    
+
     consumption = Consumption(
         item_id=item.id,
         user_id=target_user_id,
