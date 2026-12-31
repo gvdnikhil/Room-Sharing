@@ -1,8 +1,9 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { useRoomStore } from '../store/roomStore';
-import { LayoutDashboard, History, PieChart, LogOut, Moon, Sun, Sparkles } from 'lucide-react';
+import { LogOut, Moon, Sun, Sparkles } from 'lucide-react';
 import { useState } from 'react';
+import { navItems } from './navItems';
 
 const Navbar = () => {
     const { user, logout } = useAuthStore();
@@ -33,12 +34,6 @@ const Navbar = () => {
         navigate('/auth');
     };
 
-    const navItems = [
-        { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-        { name: 'Activity', path: '/activity', icon: History },
-        { name: 'Summary', path: '/summary', icon: PieChart },
-    ];
-
     return (
         <nav className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -50,7 +45,7 @@ const Navbar = () => {
                             </span>
                         </Link>
 
-                        <div className="hidden sm:flex items-center space-x-2">
+                        <div className="hidden lg:flex items-center space-x-2">
                             {navItems.map((item) => (
                                 <Link
                                     key={item.path}
@@ -75,7 +70,7 @@ const Navbar = () => {
                                         <span>Log Cleaning</span>
                                     </button>
 
-                                    <div className="hidden lg:flex flex-col items-start pl-6 ml-4 border-l border-slate-200 dark:border-slate-800">
+                                    <div className="hidden xl:flex flex-col items-start pl-6 ml-4 border-l border-slate-200 dark:border-slate-800">
                                         <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Active Room</p>
                                         <p className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[120px]">{currentRoom.name}</p>
                                     </div>
@@ -95,7 +90,7 @@ const Navbar = () => {
 
                         <div className="flex items-center space-x-3 pl-4 border-l border-slate-200 dark:border-slate-800">
                             <div className="flex flex-col items-end">
-                                <span className="text-sm font-medium text-slate-900 dark:text-white">{user?.name}</span>
+                                <span className="text-sm font-medium text-slate-900 dark:text-white truncate max-w-[120px]">{user?.name}</span>
                                 <button
                                     onClick={handleLogout}
                                     className="text-xs text-slate-500 hover:text-red-500 transition-colors flex items-center"
