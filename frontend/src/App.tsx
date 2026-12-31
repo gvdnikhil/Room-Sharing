@@ -6,6 +6,7 @@ import Activity from './pages/Activity';
 import Summary from './pages/UsageSummary';
 import ProtectedRoute from './components/ProtectedRoute';
 import Navbar from './components/Navbar';
+import BottomNav from './components/BottomNav';
 import LogChoreModal from './components/LogChoreModal';
 import { useRoomStore } from './store/roomStore';
 import api from './services/api';
@@ -39,7 +40,7 @@ function AppContent() {
             element={
               <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
                 <Navbar />
-                <main className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+                <main className="max-w-7xl mx-auto pt-8 pb-24 lg:pb-8 px-4 sm:px-6 lg:px-8">
                   <Routes>
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/activity" element={<Activity />} />
@@ -47,6 +48,7 @@ function AppContent() {
                     <Route path="/" element={<Navigate to="/dashboard" replace />} />
                   </Routes>
                 </main>
+                <BottomNav />
 
                 {isLoggingChore && (
                   <LogChoreModal

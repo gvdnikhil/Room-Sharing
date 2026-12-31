@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import api from '../services/api';
 import { useRoomStore } from '../store/roomStore';
 import type { UsageSummaryEntry } from '../types';
+import NoRoom from '../components/NoRoom';
 import { BarChart3, User, RefreshCw } from 'lucide-react';
 
 const Summary = () => {
@@ -16,7 +17,7 @@ const Summary = () => {
         enabled: !!currentRoom?.id,
     });
 
-    if (!currentRoom) return null;
+    if (!currentRoom) return <NoRoom message="Open a room to see who used how much." />;
 
     // Group by user for better visualization
     const users = [...new Set(summary?.map(s => s.user_name) || [])];

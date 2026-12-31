@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import api from '../services/api';
 import { useRoomStore } from '../store/roomStore';
 import type { ActivityEntry } from '../types';
+import NoRoom from '../components/NoRoom';
 import { Clock, Package, AlertCircle, Sparkles, Filter } from 'lucide-react';
 
 type FilterType = 'all' | 'consumption' | 'refill' | 'chore';
@@ -20,7 +21,7 @@ const Activity = () => {
         enabled: !!currentRoom?.id,
     });
 
-    if (!currentRoom) return null;
+    if (!currentRoom) return <NoRoom message="Open a room to see what has been happening in it." />;
 
     const filteredActivities = activities?.filter(a =>
         activeFilter === 'all' ? true : a.activity_type === activeFilter
