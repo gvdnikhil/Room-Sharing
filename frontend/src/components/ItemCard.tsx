@@ -54,8 +54,9 @@ const ItemCard = ({ item, onConsume, onRefill, onDelete, onClick }: ItemCardProp
                             console.log('Delete button clicked for:', item.id);
                             onDelete(item.id);
                         }}
-                        className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all opacity-0 group-hover:opacity-100 relative z-20 cursor-pointer"
+                        className="p-2 pointer-coarse:p-3 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-all pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100 relative z-20 cursor-pointer"
                         title="Delete Item"
+                        aria-label={`Delete ${item.name}`}
                     >
                         <Trash2 className="w-4 h-4" />
                     </button>
@@ -99,6 +100,7 @@ const ItemCard = ({ item, onConsume, onRefill, onDelete, onClick }: ItemCardProp
                         <button
                             onClick={(e) => { e.stopPropagation(); onConsume(item.id); }}
                             disabled={isOutOfStock}
+                            aria-label={`Log usage of ${item.name}`}
                             className="p-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white rounded-2xl shadow-lg shadow-indigo-600/20 transition-all active:scale-95 relative z-20"
                         >
                             <Minus className="w-5 h-5 font-bold" />
