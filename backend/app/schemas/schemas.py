@@ -131,6 +131,20 @@ class ChoreLogRequest(BaseModel):
     chore_type: str
 
 
+class ChorePerson(BaseModel):
+    id: uuid.UUID
+    name: str
+
+    model_config = {"from_attributes": True}
+
+
+class ChoreTurn(BaseModel):
+    chore_type: str
+    last_done_by: ChorePerson
+    last_done_at: UtcDatetime
+    next_up: ChorePerson
+
+
 class ActivityEntry(BaseModel):
     id: uuid.UUID
     activity_type: str = "consumption"  # "consumption", "refill", or "chore"
