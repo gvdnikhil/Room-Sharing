@@ -21,6 +21,8 @@ export const useRoomStore = create<RoomState>()(
         }),
         {
             name: 'room-storage',
+            // Keep the open room only: a dialog should not reopen after a reload
+            partialize: ({ currentRoom }) => ({ currentRoom }),
         }
     )
 );

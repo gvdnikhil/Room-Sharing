@@ -1,7 +1,14 @@
 import uuid
-from datetime import datetime
-from typing import Optional
-from pydantic import BaseModel, EmailStr, field_validator
+from datetime import datetime, timezone
+from typing import Annotated, Optional
+from pydantic import AfterValidator, BaseModel, EmailStr, field_validator
+
+# The database stores UTC without an offset. Send the offset, or browsers read
+# the time as local and show it hours off.
+UtcDatetime = Annotated[
+    datetime,
+    AfterValidator(lambda v: v.replace(tzinfo=timezone.utc) if v.tzinfo is None else v),
+]
 
 
 # ── Auth Schemas ──────────────────────────────────────────────────────────────
@@ -34,7 +41,7 @@ class UserOut(BaseModel):
     id: uuid.UUID
     name: str
     email: str
-    created_at: datetime
+    created_at: UtcDatetime
 
     model_config = {"from_attributes": True}
 
@@ -52,7 +59,7 @@ class RoomJoin(BaseModel):
 class RoomMemberOut(BaseModel):
     id: uuid.UUID
     user: UserOut
-    joined_at: datetime
+    joined_at: UtcDatetime
 
     model_config = {"from_attributes": True}
 
@@ -61,7 +68,7 @@ class RoomOut(BaseModel):
     id: uuid.UUID
     name: str
     invite_code: str
-    created_at: datetime
+    created_at: UtcDatetime
     members: list[RoomMemberOut] = []
 
     model_config = {"from_attributes": True}
@@ -90,7 +97,7 @@ class ItemOut(BaseModel):
     remaining_quantity: float
     unit: str
     created_by: uuid.UUID
-    created_at: datetime
+    created_at: UtcDatetime
     creator: Optional[UserOut] = None
 
     model_config = {"from_attributes": True}
@@ -115,13 +122,27 @@ class ConsumptionOut(BaseModel):
     item_id: uuid.UUID
     user_id: uuid.UUID
     quantity_consumed: float
-    created_at: datetime
+    created_at: UtcDatetime
 
     model_config = {"from_attributes": True}
 
 
 class ChoreLogRequest(BaseModel):
     chore_type: str
+
+
+class ChorePerson(BaseModel):
+    id: uuid.UUID
+    name: str
+
+    model_config = {"from_attributes": True}
+
+
+class ChoreTurn(BaseModel):
+    chore_type: str
+    last_done_by: ChorePerson
+    last_done_at: UtcDatetime
+    next_up: ChorePerson
 
 
 class ActivityEntry(BaseModel):
@@ -133,7 +154,7 @@ class ActivityEntry(BaseModel):
     quantity: Optional[float] = None
     unit: Optional[str] = None
     chore_type: Optional[str] = None
-    created_at: datetime
+    created_at: UtcDatetime
 
     model_config = {"from_attributes": True}
 

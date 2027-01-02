@@ -100,6 +100,8 @@ docker run -p 8000:8000 --env-file .env grocery-tracker-api
 | GET | `/rooms/{id}/items` | List items |
 | POST | `/rooms/{id}/items` | Add item |
 | POST | `/items/{id}/consume` | Log consumption |
+| POST | `/rooms/{id}/chores` | Log a chore |
+| GET | `/rooms/{id}/chores/turns` | Who did each chore last, and who is next |
 | GET | `/rooms/{id}/activity` | Activity feed |
 | GET | `/rooms/{id}/summary` | Usage summary |
 | WS | `/ws/room/{id}?token=JWT` | Real-time updates |

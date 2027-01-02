@@ -1,16 +1,11 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { isAxiosError } from 'axios';
 import api from '../services/api';
+import { errorMessage } from '../services/errorMessage';
 import { useAuthStore } from '../store/authStore';
 import { useRoomStore } from '../store/roomStore';
 import type { Room } from '../types';
 import { ChevronRight, DoorOpen, Hash, Home, Loader2 } from 'lucide-react';
-
-const errorMessage = (error: unknown) => {
-    const detail = isAxiosError(error) ? error.response?.data?.detail : undefined;
-    return typeof detail === 'string' ? detail : 'Something went wrong. Please try again.';
-};
 
 const RoomPicker = () => {
     const { user } = useAuthStore();

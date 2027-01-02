@@ -1,20 +1,15 @@
 import { useState } from 'react';
-import { X, CheckCircle2, Loader2, Sparkles, Home, Bath, Utensils } from 'lucide-react';
+import { X, CheckCircle2, Loader2 } from 'lucide-react';
+import { CHORE_OPTIONS } from './choreOptions';
 
 interface LogChoreModalProps {
     onClose: () => void;
     onLogChore: (choreType: string) => void;
     isPending: boolean;
+    error?: string;
 }
 
-const CHORE_OPTIONS = [
-    { type: 'Kitchen Cleaning', icon: Utensils, color: 'bg-amber-500' },
-    { type: 'Bathroom Cleaning', icon: Bath, color: 'bg-blue-500' },
-    { type: 'Room Cleaning', icon: Home, color: 'bg-emerald-500' },
-    { type: 'Common Area Cleaning', icon: Sparkles, color: 'bg-purple-500' },
-];
-
-const LogChoreModal = ({ onClose, onLogChore, isPending }: LogChoreModalProps) => {
+const LogChoreModal = ({ onClose, onLogChore, isPending, error }: LogChoreModalProps) => {
     const [selectedType, setSelectedType] = useState(CHORE_OPTIONS[0].type);
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -58,6 +53,8 @@ const LogChoreModal = ({ onClose, onLogChore, isPending }: LogChoreModalProps) =
                             </button>
                         ))}
                     </div>
+
+                    {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400 font-medium">{error}</p>}
 
                     <div className="flex space-x-3 pt-4">
                         <button
