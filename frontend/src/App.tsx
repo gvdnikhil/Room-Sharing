@@ -9,6 +9,7 @@ import Navbar from './components/Navbar';
 import LogChoreModal from './components/LogChoreModal';
 import { useRoomStore } from './store/roomStore';
 import api from './services/api';
+import { errorMessage } from './services/errorMessage';
 
 const queryClient = new QueryClient();
 
@@ -27,6 +28,11 @@ function AppContent() {
       setIsLoggingChore(false);
     },
   });
+
+  const closeLogChore = () => {
+    setIsLoggingChore(false);
+    logChoreMutation.reset(); // or an old error would show the next time
+  };
 
   return (
     <BrowserRouter>
@@ -50,9 +56,10 @@ function AppContent() {
 
                 {isLoggingChore && (
                   <LogChoreModal
-                    onClose={() => setIsLoggingChore(false)}
+                    onClose={closeLogChore}
                     onLogChore={(type) => logChoreMutation.mutate(type)}
                     isPending={logChoreMutation.isPending}
+                    error={logChoreMutation.isError ? errorMessage(logChoreMutation.error) : undefined}
                   />
                 )}
               </div>
