@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { X, CheckCircle2, Loader2, Sparkles, Home, Bath, Utensils } from 'lucide-react';
+import { X, CheckCircle2, Loader2 } from 'lucide-react';
+import { CHORE_OPTIONS } from './choreOptions';
 
 interface LogChoreModalProps {
     onClose: () => void;
@@ -7,13 +8,6 @@ interface LogChoreModalProps {
     isPending: boolean;
     error?: string;
 }
-
-const CHORE_OPTIONS = [
-    { type: 'Kitchen Cleaning', icon: Utensils, color: 'bg-amber-500' },
-    { type: 'Bathroom Cleaning', icon: Bath, color: 'bg-blue-500' },
-    { type: 'Room Cleaning', icon: Home, color: 'bg-emerald-500' },
-    { type: 'Common Area Cleaning', icon: Sparkles, color: 'bg-purple-500' },
-];
 
 const LogChoreModal = ({ onClose, onLogChore, isPending, error }: LogChoreModalProps) => {
     const [selectedType, setSelectedType] = useState(CHORE_OPTIONS[0].type);

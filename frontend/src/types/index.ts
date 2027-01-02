@@ -51,6 +51,18 @@ export interface Chore {
     created_at: string;
 }
 
+export interface ChorePerson {
+    id: string;
+    name: string;
+}
+
+export interface ChoreTurn {
+    chore_type: string;
+    last_done_by: ChorePerson;
+    last_done_at: string;
+    next_up: ChorePerson;
+}
+
 export interface UsageSummaryEntry {
     user_id: string;
     user_name: string;

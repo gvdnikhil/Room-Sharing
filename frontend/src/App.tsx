@@ -25,6 +25,7 @@ function AppContent() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['items'] });
       qc.invalidateQueries({ queryKey: ['activity'] });
+      qc.invalidateQueries({ queryKey: ['chore-turns'] });
       setIsLoggingChore(false);
     },
   });

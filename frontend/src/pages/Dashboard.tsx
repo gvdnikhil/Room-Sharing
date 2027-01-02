@@ -7,6 +7,7 @@ import ItemCard from '../components/ItemCard';
 import ConsumeModal from '../components/ConsumeModal';
 import UsageSummaryModal from '../components/UsageSummaryModal';
 import RoomPicker from '../components/RoomPicker';
+import ChoreTurns from '../components/ChoreTurns';
 import { Plus, Check, ArrowLeftRight, RefreshCw, ShoppingCart, AlertTriangle } from 'lucide-react';
 import type { UsageSummaryEntry } from '../types';
 
@@ -185,6 +186,8 @@ const Dashboard = () => {
                     </div>
                 </div>
             </div>
+
+            <ChoreTurns />
 
             {/* Main Inventory Title */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pt-4">
